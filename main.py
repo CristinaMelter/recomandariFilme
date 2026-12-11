@@ -88,7 +88,6 @@ def load_movies():
         return existing_movies
 
     raw_movie_data = [
-        # Acțiune & Aventură
         ("The Dark Knight", "Acțiune", 2008), ("Inception", "Acțiune", 2010), ("The Matrix", "Acțiune", 1999), 
         ("Gladiator", "Acțiune", 2000), ("Mad Max: Fury Road", "Acțiune", 2015), ("John Wick", "Acțiune", 2014), 
         ("Die Hard", "Acțiune", 1988), ("Terminator 2: Judgment Day", "Acțiune", 1991), ("Avengers: Endgame", "Acțiune", 2019),
@@ -99,70 +98,42 @@ def load_movies():
         ("Léon: The Professional", "Acțiune", 1994), ("V for Vendetta", "Acțiune", 2005), ("Kill Bill: Vol. 1", "Acțiune", 2003),
         ("Kill Bill: Vol. 2", "Acțiune", 2004), ("Casino Royale", "Acțiune", 2006), ("Mission: Impossible - Fallout", "Acțiune", 2018),
         ("Logan", "Acțiune", 2017), ("Batman Begins", "Acțiune", 2005), ("The Dark Knight Rises", "Acțiune", 2012),
-        ("Gladiator II", "Acțiune", 2024), ("Top Gun: Maverick", "Acțiune", 2022), ("Dune: Part Two", "Aventură", 2024),
         
-        # Science-Fiction & Fantasy
         ("Interstellar", "Science-Fiction", 2014), ("Avatar", "Science-Fiction", 2009), ("Blade Runner 2049", "Science-Fiction", 2017),
         ("Dune", "Science-Fiction", 2021), ("Alien", "Science-Fiction", 1979), ("Aliens", "Science-Fiction", 1986),
         ("The Terminator", "Science-Fiction", 1984), ("Arrival", "Science-Fiction", 2016), ("The Martian", "Science-Fiction", 2015),
         ("Ex Machina", "Science-Fiction", 2014), ("Star Wars: Episode IV - A New Hope", "Science-Fiction", 1977),
         ("Star Wars: Episode V - The Empire Strikes Back", "Science-Fiction", 1980), ("Gravity", "Science-Fiction", 2013),
         ("Harry Potter and the Sorcerer's Stone", "Fantasy", 2001), ("Harry Potter and the Deathly Hallows: Part 2", "Fantasy", 2011),
-        ("Pan's Labyrinth", "Fantasy", 2006), ("The Hobbit: An Unexpected Journey", "Fantasy", 2012), ("Avatar: The Way of Water", "Science-Fiction", 2022),
         
-        # Dramă
         ("The Shawshank Redemption", "Dramă", 1994), ("Forrest Gump", "Dramă", 1994), ("Fight Club", "Dramă", 1999),
         ("The Godfather", "Dramă", 1972), ("The Godfather: Part II", "Dramă", 1974), ("Schindler's List", "Dramă", 1993),
         ("Joker", "Dramă", 2019), ("The Green Mile", "Dramă", 1999), ("12 Angry Men", "Dramă", 1957),
         ("Good Will Hunting", "Dramă", 1997), ("Requiem for a Dream", "Dramă", 2000), ("American Beauty", "Dramă", 1999),
-        ("A Beautiful Mind", "Dramă", 2001), ("The Pursuit of Happyness", "Dramă", 2006), ("There Will Be Blood", "Dramă", 2007),
-        ("No Country for Old Men", "Dramă", 2007), ("Gran Torino", "Dramă", 2008), ("Dead Poets Society", "Dramă", 1989),
-        ("Catch Me If You Can", "Dramă", 2002), ("The Truman Show", "Dramă", 1998), ("Rocky", "Dramă", 1976),
-        ("Braveheart", "Dramă", 1995), ("Million Dollar Baby", "Dramă", 2004), ("Slumdog Millionaire", "Dramă", 2008),
         ("Whiplash", "Dramă", 2014), ("The Departed", "Dramă", 2006),
         
-        # Thriller, Mister & Crimă
         ("Pulp Fiction", "Crimă", 1994), ("Se7en", "Thriller", 1995), ("The Silence of the Lambs", "Thriller", 1991),
         ("The Prestige", "Mister", 2006), ("Shutter Island", "Mister", 2010), ("Gone Girl", "Mister", 2014),
         ("Knives Out", "Mister", 2019), ("Parasite", "Thriller", 2019), ("Prisoners", "Thriller", 2013),
         ("Zodiac", "Mister", 2007), ("Goodfellas", "Crimă", 1990), ("The Usual Suspects", "Mister", 1995), 
-        ("Memento", "Mister", 2000), ("Scarface", "Crimă", 1983), ("Reservoir Dogs", "Crimă", 1992), 
-        ("Fargo", "Crimă", 1996), ("Nightcrawler", "Thriller", 2014), ("Snatch", "Crimă", 2000), 
-        ("Heat", "Crimă", 1995), ("L.A. Confidential", "Mister", 1997), ("Sicario", "Thriller", 2015), 
-        ("The Sixth Sense", "Mister", 1999), ("Mystic River", "Mister", 2003), ("Glass Onion", "Mister", 2022),
         
-        # Horror & Psihologic
         ("The Shining", "Horror", 1980), ("Psycho", "Horror", 1960), ("The Conjuring", "Horror", 2013),
         ("The Exorcist", "Horror", 1973), ("Halloween", "Horror", 1978), ("A Nightmare on Elm Street", "Horror", 1984),
         ("Hereditary", "Horror", 2018), ("Get Out", "Psihologic", 2017), ("Black Swan", "Psihologic", 2010),
         ("Split", "Psihologic", 2016), ("Donnie Darko", "Psihologic", 2001), ("A Clockwork Orange", "Psihologic", 1971),
-        ("The Thing", "Horror", 1982), ("It", "Horror", 2017), ("Scream", "Horror", 1996),
-        ("Saw", "Horror", 2004), ("The Ring", "Horror", 2002), ("Sinister", "Horror", 2012),
-        ("Midsommar", "Horror", 2019), ("The Babadook", "Horror", 2014), ("A Quiet Place", "Horror", 2018),
         
-        # Comedie & Romantic
         ("The Hangover", "Comedie", 2009), ("Superbad", "Comedie", 2007), ("Dumb and Dumber", "Comedie", 1994),
         ("Groundhog Day", "Comedie", 1993), ("Step Brothers", "Comedie", 2008), ("Titanic", "Romantic", 1997),
         ("Pride & Prejudice", "Romantic", 2005), ("La La Land", "Romantic", 2016), ("The Notebook", "Romantic", 2004),
         ("Casablanca", "Romantic", 1942), ("Crazy, Stupid, Love.", "Romantic", 2011), ("Silver Linings Playbook", "Romantic", 2012),
-        ("500 Days of Summer", "Romantic", 2009), ("Amélie", "Romantic", 2001), ("Before Sunrise", "Romantic", 1995),
-        ("The Grand Budapest Hotel", "Comedie", 2014), ("Tropic Thunder", "Comedie", 2008), ("Anchorman", "Comedie", 2004),
-        ("Borat", "Comedie", 2006), ("Shaun of the Dead", "Comedie", 2004), ("Hot Fuzz", "Comedie", 2007),
         
-        # Animație
         ("The Lion King", "Animație", 1994), ("Spider-Man: Into the Spider-Verse", "Animație", 2018), 
         ("Spirited Away", "Animație", 2001), ("Toy Story", "Animație", 1995), ("WALL-E", "Animație", 2008),
         ("Coco", "Animație", 2017), ("Inside Out", "Animație", 2015), ("Up", "Animație", 2009),
-        ("Finding Nemo", "Animație", 2003), ("Shrek", "Animație", 2001), ("How to Train Your Dragon", "Animație", 2010),
-        ("Ratatouille", "Animație", 2007), ("The Incredibles", "Animație", 2004), ("Monsters, Inc.", "Animație", 2001),
-        ("Princess Mononoke", "Animație", 1997), ("My Neighbor Totoro", "Animație", 1988),
         
-        # Istoric & Biografic
         ("The Wolf of Wall Street", "Biografic", 2013), ("Oppenheimer", "Biografic", 2023), 
         ("The Social Network", "Biografic", 2010), ("Bohemian Rhapsody", "Biografic", 2018), 
-        ("Hacksaw Ridge", "Istoric", 2016), ("1917", "Istoric", 2019), ("Dunkirk", "Istoric", 2017),
-        ("The Pianist", "Istoric", 2002), ("Apollo 13", "Biografic", 1995), ("The Imitation Game", "Biografic", 2014),
-        ("The Theory of Everything", "Biografic", 2014), ("Lincoln", "Istoric", 2012), ("The King's Speech", "Istoric", 2010)
+        ("Hacksaw Ridge", "Istoric", 2016), ("1917", "Istoric", 2019), ("Dunkirk", "Istoric", 2017)
     ]
     
     extended_movies = []
@@ -180,7 +151,7 @@ def load_movies():
     return extended_movies
 
 # ==========================================
-# 3. ALGORITMUL DE RECOMANDARE COLABORATIVĂ (CORE ENGINE)
+# 3. ALGORITM DE RECOMANDARE (HIBRID)
 # ==========================================
 def build_interaction_matrix():
     users = load_users()
@@ -194,126 +165,146 @@ def build_interaction_matrix():
             matrix[username][mid] = -1
     return matrix, users, movies
 
-def calculate_user_similarity(target_user, other_user, interaction_matrix, min_corated=1):
+def get_user_means(interaction_matrix):
+    means = {}
+    for u, ratings in interaction_matrix.items():
+        if not ratings:
+            means[u] = 0.0
+        else:
+            means[u] = sum(ratings.values()) / len(ratings)
+    return means
+
+def calculate_user_similarity(target_user, other_user, interaction_matrix):
     target_ratings = interaction_matrix.get(target_user, {})
     other_ratings = interaction_matrix.get(other_user, {})
     
-    I_uv = set(target_ratings.keys()).intersection(set(other_ratings.keys()))
+    dot_product = 0.0
+    common_evals = 0
     
-    if len(I_uv) < min_corated:
-        return 0.0, 0, 0
+    for mid, r_u in target_ratings.items():
+        if mid in other_ratings:
+            r_v = other_ratings[mid]
+            dot_product += r_u * r_v
+            common_evals += 1
+            
+    if dot_product <= 0:
+        return 0.0, common_evals
         
-    mean_u = sum(target_ratings[i] for i in I_uv) / len(I_uv)
-    mean_v = sum(other_ratings[i] for i in I_uv) / len(I_uv)
+    norm_u = sum(r**2 for r in target_ratings.values())
+    norm_v = sum(r**2 for r in other_ratings.values())
     
-    num = sum((target_ratings[i] - mean_u) * (other_ratings[i] - mean_v) for i in I_uv)
-    den_u = math.sqrt(sum((target_ratings[i] - mean_u)**2 for i in I_uv))
-    den_v = math.sqrt(sum((other_ratings[i] - mean_v)**2 for i in I_uv))
-    
-    common_favs = sum(1 for i in I_uv if target_ratings[i] == 1 and other_ratings[i] == 1)
-    
-    if den_u == 0 or den_v == 0:
-        cos_num = sum(target_ratings[i] * other_ratings[i] for i in I_uv)
-        cos_den = math.sqrt(sum(target_ratings[i]*2 for i in I_uv)) * math.sqrt(sum(other_ratings[i]*2 for i in I_uv))
-        if cos_den == 0:
-            return 0.0, len(I_uv), common_favs
-        return cos_num / cos_den, len(I_uv), common_favs
+    if norm_u == 0 or norm_v == 0:
+        return 0.0, common_evals
         
-    return num / (den_u * den_v), len(I_uv), common_favs
+    sim = dot_product / (math.sqrt(norm_u) * math.sqrt(norm_v))
+    return sim, common_evals
 
-def get_nearest_neighbors(target_user, interaction_matrix, k=10):
-    neighbors = []
+def calculate_adjusted_cosine(item_i, item_j, interaction_matrix, user_means):
+    num = 0.0
+    den_i = 0.0
+    den_j = 0.0
+    
+    for u, ratings in interaction_matrix.items():
+        if item_i in ratings and item_j in ratings:
+            mean_u = user_means[u]
+            diff_i = ratings[item_i] - mean_u
+            diff_j = ratings[item_j] - mean_u
+            
+            num += diff_i * diff_j
+            den_i += diff_i ** 2
+            den_j += diff_j ** 2
+            
+    if den_i == 0 or den_j == 0:
+        return 0.0
+        
+    return num / (math.sqrt(den_i) * math.sqrt(den_j))
+
+def get_similar_users(target_user, interaction_matrix, limit=10):
+    similar_users = []
     for other_user in interaction_matrix.keys():
         if other_user == target_user:
             continue
-        sim, corated_count, common_favs = calculate_user_similarity(target_user, other_user, interaction_matrix)
+            
+        sim, common_evals = calculate_user_similarity(target_user, other_user, interaction_matrix)
+        
         if sim > 0:
-            neighbors.append({
+            similar_users.append({
                 "username": other_user,
                 "similarity": sim,
-                "corated_count": corated_count,
-                "common_favs": common_favs
+                "common_evals": common_evals
             })
-    neighbors.sort(key=lambda x: x["similarity"], reverse=True)
-    return neighbors[:k]
+            
+    similar_users.sort(key=lambda x: x["similarity"], reverse=True)
+    return similar_users[:limit]
 
-def predict_movie_preference(target_user, movie_id, neighbors, interaction_matrix):
-    num = 0.0
-    den = 0.0
-    
-    liked_by = []
-    disliked_by = []
-    highest_sim = 0.0
-    
-    for neighbor in neighbors:
-        u = neighbor["username"]
-        sim = neighbor["similarity"]
-        
-        rating = interaction_matrix.get(u, {}).get(movie_id, 0)
-        if rating != 0:
-            num += sim * rating
-            den += abs(sim)
-            if rating == 1:
-                liked_by.append(neighbor)
-                if sim > highest_sim:
-                    highest_sim = sim
-            elif rating == -1:
-                disliked_by.append(neighbor)
-                
-    if den == 0:
-        return None
-        
-    raw_pred = num / den
-    return {
-        "raw_prediction": raw_pred,
-        "presentation_score": ((raw_pred + 1) / 2) * 100,
-        "neighbors_liked": len(liked_by),
-        "neighbors_disliked": len(disliked_by),
-        "total_evaluated": len(liked_by) + len(disliked_by),
-        "highest_sim_liked": highest_sim
-    }
-
-def generate_recommendation_explanation(pred_data):
-    n_liked = pred_data["neighbors_liked"]
-    high_sim = round(pred_data["highest_sim_liked"] * 100, 1)
-    
-    if n_liked == 0:
-        return "Recomandat pe baza reducerii influenței recenziilor negative în rândul utilizatorilor similari."
-    elif n_liked == 1:
-        return f"Acest film a fost apreciat de 1 utilizator cu preferințe asemănătoare cu ale tale. Cel mai apropiat utilizator care l-a apreciat are o similitudine de {high_sim}%."
-    else:
-        return f"Acest film a fost apreciat de {n_liked} utilizatori cu preferințe asemănătoare cu ale tale. Cel mai apropiat utilizator care l-a apreciat are o similitudine de {high_sim}%."
-
-def generate_recommendations(target_user, k=10, limit=20):
-    interaction_matrix, users, movies = build_interaction_matrix()
+def generate_hybrid_recommendations(target_user, limit=20):
+    interaction_matrix, users_raw, movies = build_interaction_matrix()
     
     if target_user not in interaction_matrix:
         return [], []
         
     target_ratings = interaction_matrix[target_user]
-    neighbors = get_nearest_neighbors(target_user, interaction_matrix, k=k)
+    user_means = get_user_means(interaction_matrix)
     
-    if not neighbors:
-        return [], []
-        
+    neighbors = get_similar_users(target_user, interaction_matrix, limit=15)
+    
     movie_dict = {m["id"]: m for m in movies}
     recommendations = []
     
-    for mid in movie_dict.keys():
+    alpha = 0.5 
+    
+    for mid, movie in movie_dict.items():
         if mid in target_ratings:
             continue
             
-        pred_data = predict_movie_preference(target_user, mid, neighbors, interaction_matrix)
-        if pred_data is None:
-            continue
+        u_num, u_den = 0.0, 0.0
+        liked_by_neighbors = 0
+        highest_sim_liked = 0.0
+        
+        for n in neighbors:
+            u = n["username"]
+            sim = n["similarity"]
+            r = interaction_matrix.get(u, {}).get(mid, 0)
             
-        if pred_data["raw_prediction"] > 0:
-            explanation = generate_recommendation_explanation(pred_data)
+            if r != 0:
+                u_num += sim * r
+                u_den += abs(sim)
+                if r == 1:
+                    liked_by_neighbors += 1
+                    highest_sim_liked = max(highest_sim_liked, sim)
+                    
+        pred_user = u_num / u_den if u_den > 0 else None
+        
+        i_num, i_den = 0.0, 0.0
+        for rated_mid, r_target in target_ratings.items():
+            sim_ij = calculate_adjusted_cosine(mid, rated_mid, interaction_matrix, user_means)
+            
+            if sim_ij > 0:
+                i_num += sim_ij * r_target
+                i_den += abs(sim_ij)
+                
+        pred_item = i_num / i_den if i_den > 0 else None
+        
+        hybrid_score = None
+        explanation = ""
+        
+        if pred_user is not None and pred_item is not None:
+            hybrid_score = alpha * pred_user + (1 - alpha) * pred_item
+            explanation = f"Apreciat de {liked_by_neighbors} utilizatori asemănători ție (similitudine {round(highest_sim_liked*100, 1)}%) și se potrivește cu profilul filmelor preferate de tine."
+        elif pred_user is not None:
+            hybrid_score = pred_user
+            explanation = f"Apreciat de {liked_by_neighbors} utilizatori cu preferințe asemănătoare cu ale tale (similitudine {round(highest_sim_liked*100, 1)}%)."
+        elif pred_item is not None:
+            hybrid_score = pred_item
+            explanation = "Se potrivește îndeaproape cu alte filme pe care le-ai evaluat pozitiv."
+            
+        if hybrid_score is not None and hybrid_score > 0:
+            presentation_score = ((hybrid_score + 1) / 2) * 100
             recommendations.append({
-                "movie": movie_dict[mid],
-                "raw_prediction": pred_data["raw_prediction"],
-                "presentation_score": pred_data["presentation_score"],
-                "stats": pred_data,
+                "movie": movie,
+                "raw_prediction": hybrid_score,
+                "presentation_score": presentation_score,
+                "stats": {"neighbors_liked": liked_by_neighbors, "highest_sim_liked": highest_sim_liked},
                 "explanation": explanation
             })
             
@@ -324,15 +315,15 @@ def generate_recommendations(target_user, k=10, limit=20):
 # 4. INTERFAȚA GRAFICĂ (GUI)
 # ==========================================
 class MovieApp(QWidget):
-    def _init_(self):
-        super()._init_()
+    def __init__(self):
+        super().__init__()
         self.current_user = None
         self.movie_card_buttons = {} 
         self.all_movies_data = []
         self.initUI()
         
     def initUI(self):
-        self.setWindowTitle("Recomandări Filme")
+        self.setWindowTitle("Recomandări Filme PRO")
         self.resize(1000, 850)
         self.setStyleSheet("background-color: #1e1e2e; color: #cdd6f4; font-family: 'Segoe UI', Arial;")
         
@@ -398,7 +389,6 @@ class MovieApp(QWidget):
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(15, 15, 15, 15)
         
-        # HEADER
         header_layout = QHBoxLayout()
         self.welcome_label = QLabel("Salut!")
         self.welcome_label.setFont(QFont("Segoe UI", 18, QFont.Bold))
@@ -415,7 +405,6 @@ class MovieApp(QWidget):
         self.main_layout.addLayout(header_layout)
         self.main_layout.addSpacing(10)
         
-        # TABURI
         self.tabs = QTabWidget()
         self.tabs.setStyleSheet("""
             QTabBar::tab { background: #313244; color: #cdd6f4; padding: 12px 25px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: bold; font-size: 14px;}
@@ -424,11 +413,9 @@ class MovieApp(QWidget):
         """)
         self.tabs.currentChanged.connect(self.on_tab_changed)
         
-        # TAB 1: CATALOG
         self.tab_catalog = QWidget()
         self.setup_catalog_tab()
         
-        # TAB 2: RECOMANDĂRI SMART
         self.tab_recommendations = QWidget()
         self.setup_recommendations_tab()
         
@@ -498,9 +485,6 @@ class MovieApp(QWidget):
         layout.addWidget(self.scroll_rec)
         self.tab_recommendations.setLayout(layout)
 
-    # ==========================================
-    # LOGICĂ EVENIMENTE & IN-PLACE UPDATES
-    # ==========================================
     def handle_login(self):
         user = self.username_input.text().strip()
         pwd = self.password_input.text().strip()
@@ -550,7 +534,6 @@ class MovieApp(QWidget):
         add_preference(self.current_user, movie_id, status)
         favs, unfavs = get_user_preferences(self.current_user)
         
-        # ACTUALIZARE FĂRĂ JUMP SCROLL
         if movie_id in self.movie_card_buttons:
             for btns in self.movie_card_buttons[movie_id]:
                 fav_btn = btns['fav']
@@ -559,12 +542,12 @@ class MovieApp(QWidget):
                 if movie_id in favs:
                     fav_btn.setStyleSheet("background-color: #a6e3a1; color: #11111b; padding: 6px; border-radius: 5px; font-weight: bold;")
                 else:
-                    fav_btn.setStyleSheet("background-color: #45475a; padding: 6px; border-radius: 5px; color: #cdd6f4;")
+                    fav_btn.setStyleSheet("background-color: #45475a; padding: 6px; border-radius: 5px; border: none; color: #cdd6f4;")
                     
                 if movie_id in unfavs:
                     unfav_btn.setStyleSheet("background-color: #f38ba8; color: #11111b; padding: 6px; border-radius: 5px; font-weight: bold;")
                 else:
-                    unfav_btn.setStyleSheet("background-color: #45475a; padding: 6px; border-radius: 5px; color: #cdd6f4;")
+                    unfav_btn.setStyleSheet("background-color: #45475a; padding: 6px; border-radius: 5px; border: none; color: #cdd6f4;")
 
     def clear_layout(self, layout):
         if layout is not None:
@@ -584,9 +567,6 @@ class MovieApp(QWidget):
         layout.addWidget(line)
         layout.addSpacing(15)
 
-    # ==========================================
-    # RENDER CATALOG (TAB 1)
-    # ==========================================
     def filter_catalog(self):
         scroll_val = self.scroll_catalog.verticalScrollBar().value()
         
@@ -689,89 +669,73 @@ class MovieApp(QWidget):
         card.setLayout(layout)
         return card
 
-    # ==========================================
-    # RENDER RECOMANDĂRI SMART (TAB 2)
-    # ==========================================
     def load_recommendations(self):
         scroll_val = self.scroll_rec.verticalScrollBar().value()
         self.clear_layout(self.recs_layout)
         
         favs, unfavs = get_user_preferences(self.current_user)
         target_evaluated = len(favs) + len(unfavs)
-        users = load_users()
-        total_users = len(users)
         
         if target_evaluated == 0:
-            lbl = QLabel("Nu ai evaluat încă niciun film.\n\nPentru a primi recomandări, mergi în 'Catalog Filme' și marchează cu ❤️ sau 👎 filmele pe care le-ai văzut.")
+            lbl = QLabel("Nu ai evaluat încă niciun film.\nPentru recomandări precise, marchează cu ❤️ sau 👎 câteva filme din Catalog.")
             lbl.setStyleSheet("color: #a6adc8; font-size: 14px;")
             lbl.setAlignment(Qt.AlignCenter)
             self.recs_layout.addWidget(lbl)
             self.recs_layout.addStretch()
             return
             
-        if total_users <= 1:
-            lbl = QLabel("Ești singurul utilizator din sistem momentan.\n\nNu putem genera recomandări colaborative până nu interacționează și alți utilizatori.")
-            lbl.setStyleSheet("color: #a6adc8; font-size: 14px;")
-            lbl.setAlignment(Qt.AlignCenter)
-            self.recs_layout.addWidget(lbl)
-            self.recs_layout.addStretch()
-            return
+        recommendations, similar_users = generate_hybrid_recommendations(self.current_user, limit=20)
             
-        recommendations, similar_users = generate_recommendations(self.current_user, k=10, limit=20)
-            
-        if not similar_users:
-            lbl = QLabel("Nu există utilizatori cu preferințe asemănătoare cu ale tale în acest moment.\n\nEvaluează mai multe filme pentru a găsi potriviri.")
-            lbl.setStyleSheet("color: #f38ba8; font-size: 14px;")
-            lbl.setAlignment(Qt.AlignCenter)
-            self.recs_layout.addWidget(lbl)
-            self.recs_layout.addStretch()
-            return
-        
         # --- A. UTILIZATORI CU PREFERINȚE ASEMĂNĂTOARE ---
-        title_a = QLabel("A. Utilizatori cu preferințe asemănătoare")
-        title_a.setFont(QFont("Segoe UI", 16, QFont.Bold))
-        title_a.setStyleSheet("color: #89b4fa; padding-bottom: 5px;")
-        self.recs_layout.addWidget(title_a)
-        
-        sim_scroll = QScrollArea()
-        sim_scroll.setFixedHeight(140)
-        sim_scroll.setWidgetResizable(True)
-        sim_scroll.setStyleSheet("background: transparent; border: none;")
-        
-        sim_container = QWidget()
-        sim_layout = QHBoxLayout()
-        sim_container.setLayout(sim_layout)
-        
-        for u in similar_users:
-            u_card = QFrame()
-            sim_val = u['similarity']
+        if similar_users:
+            title_a = QLabel("A. Utilizatori cu preferințe asemănătoare")
+            title_a.setFont(QFont("Segoe UI", 16, QFont.Bold))
+            title_a.setStyleSheet("color: #89b4fa; padding-bottom: 5px;")
+            self.recs_layout.addWidget(title_a)
             
-            if sim_val > 50:
-                u_card.setStyleSheet("background-color: #313244; border: 1px solid #a6e3a1; border-radius: 6px; padding: 10px;")
-            else:
-                u_card.setStyleSheet("background-color: #313244; border-radius: 6px; padding: 10px;")
+            sim_scroll = QScrollArea()
+            sim_scroll.setFixedHeight(120)
+            sim_scroll.setWidgetResizable(True)
+            sim_scroll.setStyleSheet("background: transparent; border: none;")
+            
+            sim_container = QWidget()
+            sim_layout = QHBoxLayout()
+            sim_container.setLayout(sim_layout)
+            
+            for u in similar_users:
+                u_card = QFrame()
+                sim_val = u['similarity']
                 
-            u_card.setFixedWidth(240)
-            u_vbox = QVBoxLayout()
-            u_vbox.setSpacing(5)
-            u_vbox.addWidget(QLabel(f"👤 <b>{u['username']}</b>"))
-            
-            sim_pct = QLabel(f"{round(sim_val * 100, 1)}% similitudine")
-            sim_pct.setStyleSheet("color: #a6e3a1; font-weight: bold;" if sim_val > 0.5 else "color: #f9e2af; font-weight: bold;")
-            u_vbox.addWidget(sim_pct)
-            
-            stats_lbl = QLabel(f"• Filme evaluate în comun: {u['corated_count']}\n• Preferințe comune: {u['common_favs']}")
-            stats_lbl.setStyleSheet("color: #bac2de; font-size: 12px;")
-            u_vbox.addWidget(stats_lbl)
-            
-            u_card.setLayout(u_vbox)
-            sim_layout.addWidget(u_card)
-            
-        sim_layout.addStretch()
-        sim_scroll.setWidget(sim_container)
-        self.recs_layout.addWidget(sim_scroll)
-            
-        self.add_separator(self.recs_layout)
+                if sim_val > 0.5:
+                    u_card.setStyleSheet("background-color: #313244; border: 1px solid #a6e3a1; border-radius: 6px; padding: 10px;")
+                else:
+                    u_card.setStyleSheet("background-color: #313244; border-radius: 6px; padding: 10px;")
+                    
+                u_card.setFixedWidth(240)
+                u_vbox = QVBoxLayout()
+                u_vbox.setSpacing(5)
+                u_vbox.addWidget(QLabel(f"👤 <b>{u['username']}</b>"))
+                
+                sim_pct = QLabel(f"{round(sim_val * 100, 1)}% similitudine")
+                sim_pct.setStyleSheet("color: #a6e3a1; font-weight: bold;" if sim_val > 0.5 else "color: #f9e2af; font-weight: bold;")
+                u_vbox.addWidget(sim_pct)
+                
+                stats_lbl = QLabel(f"• Filme evaluate în comun: {u['common_evals']}")
+                stats_lbl.setStyleSheet("color: #bac2de; font-size: 12px;")
+                u_vbox.addWidget(stats_lbl)
+                
+                u_card.setLayout(u_vbox)
+                sim_layout.addWidget(u_card)
+                
+            sim_layout.addStretch()
+            sim_scroll.setWidget(sim_container)
+            self.recs_layout.addWidget(sim_scroll)
+            self.add_separator(self.recs_layout)
+        else:
+            lbl = QLabel("Nu există utilizatori similari. Ne vom baza recomandările exclusiv pe proprietățile filmelor.")
+            lbl.setStyleSheet("color: #bac2de; font-size: 13px; font-style: italic;")
+            self.recs_layout.addWidget(lbl)
+            self.add_separator(self.recs_layout)
         
         # --- B. FILME RECOMANDATE ---
         title_b = QLabel("B. Filme recomandate pentru tine")
@@ -780,18 +744,18 @@ class MovieApp(QWidget):
         self.recs_layout.addWidget(title_b)
         
         if not recommendations:
-            lbl = QLabel("Utilizatorii similari ție nu au apreciat filme pe care tu să nu le fi văzut încă.")
+            lbl = QLabel("Nu au putut fi găsite corelații pozitive pe baza preferințelor tale actuale.")
             lbl.setStyleSheet("color: #a6adc8; font-size: 14px;")
             self.recs_layout.addWidget(lbl)
         else:
             for item in recommendations:
-                card = self.create_detailed_movie_card(item["movie"], favs, unfavs, item["presentation_score"], item["stats"], item["explanation"])
+                card = self.create_detailed_movie_card(item["movie"], favs, unfavs, item["presentation_score"], item["explanation"])
                 self.recs_layout.addWidget(card)
                 
         self.recs_layout.addStretch()
         QTimer.singleShot(10, lambda: self.scroll_rec.verticalScrollBar().setValue(scroll_val))
 
-    def create_detailed_movie_card(self, movie, favs, unfavs, presentation_score, stats, explanation):
+    def create_detailed_movie_card(self, movie, favs, unfavs, presentation_score, explanation):
         card = QFrame()
         card.setStyleSheet("background-color: #313244; border-radius: 8px; margin-bottom: 10px; border: 1px solid #89b4fa;")
         layout = QVBoxLayout()
@@ -810,7 +774,7 @@ class MovieApp(QWidget):
         header.addWidget(title_lbl)
         header.addWidget(score_lbl)
         
-        genre_lbl = QLabel(f"Gen: {movie['genre']} | Evaluări vecini: {stats['neighbors_liked']} pro, {stats['neighbors_disliked']} contra")
+        genre_lbl = QLabel(f"Gen: {movie['genre']}")
         genre_lbl.setStyleSheet("color: #bac2de; border: none;")
         
         reason_lbl = QLabel(f"💡 Motiv: {explanation}")
@@ -852,7 +816,7 @@ class MovieApp(QWidget):
         card.setLayout(layout)
         return card
 
-if _name_ == '_main_':
+if __name__ == '__main__':
     app = QApplication(sys.argv)
     ex = MovieApp()
     ex.show()
