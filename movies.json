@@ -7,13 +7,22 @@
     },
     {
         "id": 2,
+        "title": "The Dark Knight",
+        "genre": "Acțiune",
+        "year": 2008
+    },
+    {
+        "id": 2,
         "title": "Inception",
+        "genre": "Acțiune",
         "genre": "Acțiune",
         "year": 2010
     },
     {
         "id": 3,
+        "id": 3,
         "title": "The Matrix",
+        "genre": "Acțiune",
         "genre": "Acțiune",
         "year": 1999
     },
@@ -440,6 +449,7 @@
     {
         "id": 74,
         "title": "Pulp Fiction",
+        "genre": "Crimă",
         "genre": "Crimă",
         "year": 1994
     },
