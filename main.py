@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QLineEdit, QStackedWidget,
     QMessageBox, QScrollArea, QFrame, QTabWidget,
-    QComboBox, QGridLayout
+    QComboBox, QGridLayout, QProgressBar
 )
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QFont
@@ -401,51 +401,56 @@ def calculate_user_similarity(
     genre_profiles=None,
     min_corated=1
 ):
-
+    """Calculează asemănarea dintre doi utilizatori, cu penalizare
+    pentru comparațiile bazate pe foarte puține evaluări comune.
+    """
     target_ratings = interaction_matrix.get(target_user, {})
     other_ratings = interaction_matrix.get(other_user, {})
 
     common_ids = set(target_ratings) & set(other_ratings)
-
-    common_favs = sum(
-        1 for mid in common_ids
-        if target_ratings[mid] == 1 and other_ratings[mid] == 1
-    )
-
     all_ids = set(target_ratings) | set(other_ratings)
 
     dot = sum(
         target_ratings.get(mid, 0) * other_ratings.get(mid, 0)
         for mid in all_ids
     )
-
-    norm_u = math.sqrt(sum(
+    norm_target = math.sqrt(sum(
         target_ratings.get(mid, 0) ** 2 for mid in all_ids
     ))
-
-    norm_v = math.sqrt(sum(
+    norm_other = math.sqrt(sum(
         other_ratings.get(mid, 0) ** 2 for mid in all_ids
     ))
 
-    item_sim = dot / (norm_u * norm_v) if norm_u and norm_v else 0.0
-    item_sim = max(0.0, min(1.0, item_sim))
+    item_similarity = (
+        dot / (norm_target * norm_other)
+        if norm_target and norm_other else 0.0
+    )
+    item_similarity = max(0.0, min(1.0, item_similarity))
 
-    confidence = len(common_ids) / (len(common_ids) + 3.0)
-    item_sim *= confidence
+    # O asemănare bazată pe puține filme comune primește o încredere mai mică.
+    overlap_confidence = len(common_ids) / (len(common_ids) + 4.0)
+    adjusted_item_similarity = item_similarity * overlap_confidence
 
     genre_profiles = genre_profiles or {}
-
-    genre_sim = cosine_similarity_dict(
+    genre_similarity = cosine_similarity_dict(
         genre_profiles.get(target_user, {}),
         genre_profiles.get(other_user, {})
     )
 
     if target_ratings and other_ratings:
-        combined = 0.65 * item_sim + 0.35 * genre_sim
+        combined = (
+            0.60 * adjusted_item_similarity
+            + 0.40 * genre_similarity
+        )
     else:
-        combined = genre_sim
+        combined = genre_similarity
 
-    return max(0.0, min(1.0, combined)), len(common_ids), common_favs
+    common_favorites = sum(
+        1 for mid in common_ids
+        if target_ratings[mid] == 1 and other_ratings[mid] == 1
+    )
+
+    return max(0.0, min(1.0, combined)), len(common_ids), common_favorites
 
 
 def get_nearest_neighbors(
@@ -455,7 +460,6 @@ def get_nearest_neighbors(
     movies=None,
     k=10
 ):
-
     users = users if users is not None else load_users()
     movies = movies if movies is not None else load_movies()
 
@@ -467,37 +471,36 @@ def get_nearest_neighbors(
     neighbors = []
 
     for other_user in interaction_matrix:
-
         if other_user == target_user:
             continue
 
-        sim, common_count, common_favs = calculate_user_similarity(
+        similarity, common_count, common_favorites = calculate_user_similarity(
             target_user,
             other_user,
             interaction_matrix,
             genre_profiles
         )
 
-        if sim > 0:
+        if similarity <= 0:
+            continue
 
-            shared_genres = sorted(
-                set(genre_profiles.get(target_user, {})) &
-                set(genre_profiles.get(other_user, {}))
-            )
+        shared_genres = sorted(
+            set(genre_profiles.get(target_user, {}))
+            & set(genre_profiles.get(other_user, {}))
+        )
 
-            neighbors.append({
-                "username": other_user,
-                "similarity": sim,
-                "corated_count": common_count,
-                "common_favs": common_favs,
-                "shared_genres": shared_genres
-            })
+        neighbors.append({
+            "username": other_user,
+            "similarity": similarity,
+            "corated_count": common_count,
+            "common_favs": common_favorites,
+            "shared_genres": shared_genres
+        })
 
     neighbors.sort(
         key=lambda item: item["similarity"],
         reverse=True
     )
-
     return neighbors[:k]
 
 
@@ -507,82 +510,152 @@ def predict_movie_preference(
     neighbors,
     interaction_matrix
 ):
-
-    weighted_sum = 0.0
-    weight_total = 0.0
-
-    liked_by = []
-    disliked_by = []
-    highest_sim = 0.0
+    """Estimare bayesiană: voturile au o valoare inițială neutră,
+    astfel încât un singur vot să nu producă automat 100%.
+    """
+    weighted_likes = 0.0
+    weighted_dislikes = 0.0
+    positive_users = []
+    negative_user_count = 0
+    common_favorite_support = 0
 
     for neighbor in neighbors:
-
         username = neighbor["username"]
         similarity = neighbor["similarity"]
-
         rating = interaction_matrix.get(username, {}).get(movie_id, 0)
 
-        if rating == 0:
-            continue
-
-        weighted_sum += similarity * rating
-        weight_total += similarity
-
         if rating == 1:
-            liked_by.append(neighbor)
-            highest_sim = max(highest_sim, similarity)
+            weighted_likes += similarity
+            positive_users.append(neighbor)
+            if neighbor.get("common_favs", 0) > 0:
+                common_favorite_support += 1
+        elif rating == -1:
+            weighted_dislikes += similarity
+            negative_user_count += 1
 
-        else:
-            disliked_by.append(neighbor)
+    weighted_evidence = weighted_likes + weighted_dislikes
+    prior_strength = 2.5
+    neutral_prior = 0.5
 
-    if weight_total == 0:
-        return None
+    if weighted_evidence == 0:
+        collaborative_score = neutral_prior
+    else:
+        collaborative_score = (
+            weighted_likes + prior_strength * neutral_prior
+        ) / (weighted_evidence + prior_strength)
 
-    raw_prediction = weighted_sum / weight_total
+    support_score = 1.0 - math.exp(-weighted_evidence / 2.0)
 
     return {
-        "raw_prediction": raw_prediction,
-        "neighbors_liked": len(liked_by),
-        "neighbors_disliked": len(disliked_by),
-        "total_evaluated": len(liked_by) + len(disliked_by),
-        "highest_sim_liked": highest_sim
+        "collaborative_score": max(0.0, min(1.0, collaborative_score)),
+        "weighted_likes": weighted_likes,
+        "weighted_dislikes": weighted_dislikes,
+        "weighted_evidence": weighted_evidence,
+        "support_score": support_score,
+        "positive_users": positive_users,
+        "positive_user_count": len(positive_users),
+        "negative_user_count": negative_user_count,
+        "common_favorite_support": common_favorite_support
     }
 
 
-def generate_recommendation_explanation(pred_data, genre_affinity):
+def generate_recommendation_explanation(
+    pred_data,
+    genre_count,
+    genre_share,
+    total_favorites,
+    movie,
+    average_favorite_year=None
+):
+    """Generează motive clare, bazate pe preferințele și evaluările existente."""
+    reasons = []
+    genre = movie.get("genre", "necunoscut")
+    title = movie.get("title", "Acest film")
 
-    liked = pred_data["neighbors_liked"]
-    disliked = pred_data["neighbors_disliked"]
-
-    if liked or disliked:
-        return (
-            f"Evaluări de la {liked + disliked} utilizatori similari "
-            f"({liked} aprecieri și {disliked} respingeri), "
-            f"combinate cu preferința ta pentru acest gen."
+    if genre_count > 0:
+        reasons.append(
+            f"Ai apreciat deja {genre_count} "
+            f"{'film' if genre_count == 1 else 'filme'} din genul {genre}; "
+            f"acesta este tot un film de {genre}."
         )
 
-    return (
-        "Recomandat deoarece genul filmului se potrivește "
-        "cu preferințele tale favorite."
-    )
+        if total_favorites > 0:
+            reasons.append(
+                f"Filmele de {genre} reprezintă "
+                f"{genre_share * 100:.0f}% din lista ta de favorite."
+            )
+
+    if pred_data and pred_data.get("positive_user_count", 0) > 0:
+        count = pred_data["positive_user_count"]
+        reasons.append(
+            f"{count} "
+            f"{'utilizator cu preferințe apropiate l-a apreciat' if count == 1 else 'utilizatori cu preferințe apropiate l-au apreciat'}."
+        )
+
+    if pred_data and pred_data.get("common_favorite_support", 0) > 0:
+        count = pred_data["common_favorite_support"]
+        reasons.append(
+            f"{count} "
+            f"{'dintre acești utilizatori are' if count == 1 else 'dintre acești utilizatori au'} "
+            "și filme favorite în comun cu tine."
+        )
+
+    if pred_data and pred_data.get("negative_user_count", 0) > 0:
+        count = pred_data["negative_user_count"]
+        reasons.append(
+            f"De asemenea, {count} "
+            f"{'utilizator cu preferințe apropiate nu l-a apreciat' if count == 1 else 'utilizatori cu preferințe apropiate nu l-au apreciat'}; "
+            "acest feedback este luat în calcul la ordonarea recomandărilor."
+        )
+
+    if average_favorite_year is not None:
+        year_distance = abs(
+            movie.get("year", average_favorite_year) - average_favorite_year
+        )
+        if year_distance <= 8:
+            reasons.append(
+                f"Este lansat în {movie.get('year')}, aproape de perioada "
+                "filmelor pe care le-ai adăugat la Favorite."
+            )
+
+    if not reasons:
+        reasons.append(
+            f"{title} a fost selectat deoarece se potrivește genurilor "
+            "din profilul tău și este o sugestie nouă din catalog."
+        )
+
+    # Păstrăm maximum patru motive clare și distincte.
+    return reasons[:4]
 
 
-def generate_recommendations(target_user, k=10, limit=20):
-
+def generate_recommendations(target_user, k=10, limit=5):
     interaction_matrix, users, movies = build_interaction_matrix()
 
     if target_user not in interaction_matrix:
         return [], []
 
     target_ratings = interaction_matrix[target_user]
+    target_profile = get_genre_profile(target_user, users, movies)
+    favorite_ids = set(users.get(target_user, {}).get("favorites", []))
 
-    target_profile = get_genre_profile(
-        target_user,
-        users,
-        movies
-    )
+    movie_by_id = {movie["id"]: movie for movie in movies}
+    favorite_movies = [
+        movie_by_id[mid]
+        for mid in favorite_ids
+        if mid in movie_by_id
+    ]
+    total_favorites = len(favorite_movies)
 
-    max_genre_weight = max(target_profile.values(), default=0.0)
+    genre_counts = {}
+    for favorite_movie in favorite_movies:
+        genre = favorite_movie.get("genre", "")
+        genre_counts[genre] = genre_counts.get(genre, 0) + 1
+
+    average_favorite_year = None
+    if favorite_movies:
+        average_favorite_year = sum(
+            movie.get("year", 0) for movie in favorite_movies
+        ) / len(favorite_movies)
 
     neighbors = get_nearest_neighbors(
         target_user,
@@ -592,17 +665,32 @@ def generate_recommendations(target_user, k=10, limit=20):
         k
     )
 
-    movie_dict = {
-        movie["id"]: movie
-        for movie in movies
-    }
-
     recommendations = []
+    distinct_genres = max(1, len(set(
+        movie.get("genre", "") for movie in movies
+    )))
 
-    for movie_id, movie in movie_dict.items():
+    for movie in movies:
+        movie_id = movie["id"]
 
+        # Nu recomandăm filme deja evaluate de utilizator.
         if movie_id in target_ratings:
             continue
+
+        genre = movie.get("genre", "")
+        genre_count = genre_counts.get(genre, 0)
+        genre_share = (
+            genre_count / total_favorites
+            if total_favorites else 0.0
+        )
+
+        # Netezire bayesiană pentru profilul de genuri.
+        # Un număr mic de favorite nu duce la o potrivire artificială de 100%.
+        genre_prior = 1.0 / distinct_genres
+        genre_score = (
+            (genre_count + 2.0 * genre_prior) / (total_favorites + 2.0)
+            if total_favorites else genre_prior
+        )
 
         pred_data = predict_movie_preference(
             target_user,
@@ -611,46 +699,33 @@ def generate_recommendations(target_user, k=10, limit=20):
             interaction_matrix
         )
 
-        genre_affinity = (
-            target_profile.get(movie["genre"], 0.0) / max_genre_weight
-            if max_genre_weight else 0.0
+        collaborative_score = pred_data["collaborative_score"]
+        support_score = pred_data["support_score"]
+
+        # Scor hibrid: profil personal + preferințe colective + cantitatea
+        # de dovezi disponibile. Ponderile sunt normalizate și scorul nu
+        # poate ajunge artificial la 100%.
+        final_score = (
+            0.52 * genre_score
+            + 0.38 * collaborative_score
+            + 0.10 * support_score
         )
+        final_score = max(0.0, min(0.97, final_score))
 
-        if pred_data is None and genre_affinity == 0:
-            continue
-
-        collaborative_score = (
-            (pred_data["raw_prediction"] + 1) / 2
-            if pred_data is not None else 0.5
-        )
-
-        if pred_data is not None:
-            final_score = (
-                0.75 * collaborative_score +
-                0.25 * genre_affinity
-            )
-        else:
-            final_score = genre_affinity
-
-        stats = pred_data or {
-            "raw_prediction": 0.0,
-            "neighbors_liked": 0,
-            "neighbors_disliked": 0,
-            "total_evaluated": 0,
-            "highest_sim_liked": 0.0
-        }
-
-        explanation = generate_recommendation_explanation(
-            stats,
-            genre_affinity
+        reasons = generate_recommendation_explanation(
+            pred_data,
+            genre_count,
+            genre_share,
+            total_favorites,
+            movie,
+            average_favorite_year
         )
 
         recommendations.append({
             "movie": movie,
             "raw_prediction": final_score,
-            "presentation_score": final_score * 100,
-            "stats": stats,
-            "explanation": explanation
+            "stats": pred_data,
+            "explanation": reasons
         })
 
     recommendations.sort(
@@ -658,7 +733,8 @@ def generate_recommendations(target_user, k=10, limit=20):
         reverse=True
     )
 
-    return recommendations[:limit], neighbors
+    # Afișăm cel mult cinci recomandări, chiar dacă apelantul cere mai multe.
+    return recommendations[:min(limit, 5)], neighbors
 
 
 # ==========================================
@@ -1483,105 +1559,142 @@ class MovieApp(QWidget):
         recommendations, similar_users = generate_recommendations(
             self.current_user,
             k=10,
-            limit=20
+            limit=5
         )
 
         # A. PREFERINȚE PE GENURI
 
-        title_profile = QLabel(
-            "A. Preferințele tale pe genuri"
-        )
-
-        title_profile.setFont(
-            QFont("Segoe UI", 16, QFont.Bold)
-        )
-
+        title_profile = QLabel("A. Preferințele tale pe genuri")
+        title_profile.setFont(QFont("Segoe UI", 18, QFont.Bold))
         title_profile.setStyleSheet(
-            "color: #89b4fa; padding-bottom: 5px;"
+            "color: #89b4fa; padding: 8px; border: none;"
         )
-
         self.recs_layout.addWidget(title_profile)
 
         if profile:
+            profile_container = QFrame()
+            profile_container.setStyleSheet("""
+                QFrame {
+                    background-color: #313244;
+                    border: 1px solid #45475a;
+                    border-radius: 10px;
+                }
+            """)
 
-            profile_scroll = QScrollArea()
-            profile_scroll.setWidgetResizable(True)
-            profile_scroll.setFixedHeight(105)
+            profile_layout = QVBoxLayout(profile_container)
+            profile_layout.setContentsMargins(15, 15, 15, 15)
+            profile_layout.setSpacing(12)
 
-            profile_scroll.setStyleSheet(
-                "background: transparent; border: none;"
+            total_favorites = len(favs)
+            subtitle = QLabel(
+                f"Profil calculat pe baza celor {total_favorites} filme favorite."
             )
-
-            profile_container = QWidget()
-
-            profile_layout = QHBoxLayout(
-                profile_container
+            subtitle.setStyleSheet(
+                "color: #bac2de; font-size: 13px; border: none;"
             )
+            profile_layout.addWidget(subtitle)
 
             for genre, weight in sorted(
                 profile.items(),
                 key=lambda item: item[1],
                 reverse=True
             ):
-
                 genre_card = QFrame()
-
-                genre_card.setStyleSheet(
-                    "background-color: #313244; "
-                    "border: 1px solid #45475a; "
-                    "border-radius: 6px; "
-                    "padding: 8px;"
-                )
-
-                genre_card.setFixedWidth(150)
+                genre_card.setStyleSheet("""
+                    QFrame {
+                        background-color: #45475a;
+                        border: none;
+                        border-radius: 7px;
+                    }
+                """)
 
                 genre_box = QVBoxLayout(genre_card)
+                genre_box.setContentsMargins(12, 10, 12, 10)
+                genre_box.setSpacing(7)
 
-                genre_name = QLabel(
-                    f"<b>{genre}</b>"
+                header = QHBoxLayout()
+
+                genre_name = QLabel(f"🎬 {genre}")
+                genre_name.setFont(QFont("Segoe UI", 12, QFont.Bold))
+                genre_name.setStyleSheet(
+                    "color: #cdd6f4; border: none;"
                 )
 
-                genre_name.setAlignment(
-                    Qt.AlignCenter
+                percent = QLabel(f"{weight * 100:.1f}% din favorite")
+                percent.setFont(QFont("Segoe UI", 11, QFont.Bold))
+                percent.setStyleSheet(
+                    "color: #a6e3a1; border: none;"
                 )
+                percent.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
-                genre_percent = QLabel(
-                    f"{weight * 100:.1f}% din favorite"
-                )
+                header.addWidget(genre_name)
+                header.addStretch()
+                header.addWidget(percent)
+                genre_box.addLayout(header)
 
-                genre_percent.setAlignment(
-                    Qt.AlignCenter
-                )
+                progress = QProgressBar()
+                progress.setRange(0, 100)
+                progress.setValue(round(weight * 100))
+                progress.setTextVisible(False)
+                progress.setFixedHeight(12)
+                progress.setStyleSheet("""
+                    QProgressBar {
+                        background-color: #1e1e2e;
+                        border: none;
+                        border-radius: 5px;
+                    }
+                    QProgressBar::chunk {
+                        background-color: #89b4fa;
+                        border-radius: 5px;
+                    }
+                """)
+                genre_box.addWidget(progress)
 
-                genre_percent.setStyleSheet(
-                    "color: #a6e3a1; font-weight: bold;"
-                )
+                matching_users = [
+                    user for user in similar_users
+                    if genre in user.get("shared_genres", [])
+                ]
 
-                genre_box.addWidget(genre_name)
-                genre_box.addWidget(genre_percent)
+                if matching_users:
+                    users_label = QLabel(
+                        "Utilizatori care au acest gen în comun:"
+                    )
+                    users_label.setStyleSheet(
+                        "color: #bac2de; font-size: 11px; border: none;"
+                    )
+                    genre_box.addWidget(users_label)
+
+                    for user in matching_users:
+                        user_similarity = user["similarity"] * 100
+                        user_label = QLabel(
+                            f"👤 {user['username']} — "
+                            f"{user_similarity:.1f}% similitudine"
+                        )
+                        user_label.setWordWrap(True)
+                        user_label.setStyleSheet(
+                            "color: #a6e3a1; font-size: 12px; "
+                            "font-weight: bold; border: none;"
+                        )
+                        genre_box.addWidget(user_label)
+                else:
+                    no_users = QLabel(
+                        "Nu există încă utilizatori cu acest gen în comun."
+                    )
+                    no_users.setWordWrap(True)
+                    no_users.setStyleSheet(
+                        "color: #a6adc8; font-size: 11px; border: none;"
+                    )
+                    genre_box.addWidget(no_users)
 
                 profile_layout.addWidget(genre_card)
 
-            profile_layout.addStretch()
-
-            profile_scroll.setWidget(
-                profile_container
-            )
-
-            self.recs_layout.addWidget(
-                profile_scroll
-            )
+            self.recs_layout.addWidget(profile_container)
 
         else:
-
             info = QLabel(
                 "Adaugă filme la Favorite pentru a-ți construi profilul de genuri."
             )
-
-            info.setStyleSheet(
-                "color: #a6adc8;"
-            )
-
+            info.setStyleSheet("color: #a6adc8; border: none;")
             self.recs_layout.addWidget(info)
 
         self.add_separator(self.recs_layout)
@@ -1744,13 +1857,12 @@ class MovieApp(QWidget):
 
         else:
 
-            for item in recommendations:
+            for item in recommendations[:5]:
 
                 card = self.create_detailed_movie_card(
                     item["movie"],
                     favs,
                     unfavs,
-                    item["presentation_score"],
                     item["stats"],
                     item["explanation"]
                 )
@@ -1775,7 +1887,6 @@ class MovieApp(QWidget):
         movie,
         favs,
         unfavs,
-        presentation_score,
         stats,
         explanation
     ):
@@ -1809,47 +1920,34 @@ class MovieApp(QWidget):
             "border: none;"
         )
 
-        score_lbl = QLabel(
-            f"⭐ Scor predictiv: {round(presentation_score, 1)}%"
-        )
-
-        score_lbl.setFont(
-            QFont("Segoe UI", 12, QFont.Bold)
-        )
-
-        score_lbl.setStyleSheet(
-            "color: #f9e2af; border: none;"
-        )
-
-        score_lbl.setAlignment(
-            Qt.AlignRight
-        )
-
         header.addWidget(title_lbl)
-        header.addWidget(score_lbl)
+        header.addStretch()
 
         genre_lbl = QLabel(
-            f"Gen: {movie['genre']} | "
-            f"Evaluări vecini: "
-            f"{stats['neighbors_liked']} pro, "
-            f"{stats['neighbors_disliked']} contra"
+            f"Gen: {movie['genre']}"
         )
 
         genre_lbl.setStyleSheet(
             "color: #bac2de; border: none;"
         )
 
-        reason_lbl = QLabel(
-            f"💡 Motiv: {explanation}"
+        reason_title = QLabel("De ce îți recomandăm acest film:")
+        reason_title.setStyleSheet(
+            "color: #94e2d5; font-weight: bold; "
+            "margin-top: 5px; border: none;"
         )
+
+        reason_lbl = QLabel()
+        if isinstance(explanation, (list, tuple)):
+            reason_lbl.setText("\n".join(f"• {reason}" for reason in explanation))
+        else:
+            reason_lbl.setText(f"• {explanation}")
 
         reason_lbl.setStyleSheet(
-            "color: #94e2d5; "
-            "font-style: italic; "
-            "margin-top: 5px; "
+            "color: #bac2de; "
+            "margin-top: 3px; "
             "border: none;"
         )
-
         reason_lbl.setWordWrap(True)
 
         btn_layout = QHBoxLayout()
@@ -1934,6 +2032,7 @@ class MovieApp(QWidget):
 
         layout.addLayout(header)
         layout.addWidget(genre_lbl)
+        layout.addWidget(reason_title)
         layout.addWidget(reason_lbl)
         layout.addSpacing(10)
         layout.addLayout(btn_layout)
